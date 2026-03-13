@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frete-PE | Sistema Inteligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 1.5rem;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: monospace;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input::placeholder {
+            color: #999;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #resultado {
+            margin-top: 1.5rem;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .sucesso {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .erro {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .carregando {
+            background: #cfe2ff;
+            color: #084298;
+            border: 2px solid #b6d4fe;
+        }
+
+        .resultado-detalhes {
+            line-height: 1.8;
+        }
+
+        .resultado-detalhes strong {
+            color: inherit;
+            font-weight: 700;
+        }
+
+        .icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+        }
+
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚀 Frete-PE</h1>
+    <p class="subtitle">Sistema Inteligente de Cálculo de Fretes para Pernambuco</p>
+    
+    <div class="form-group">
+        <label for="cep">📍 Digite seu CEP:</label>
+        <input 
+            type="text" 
+            id="cep" 
+            placeholder="00000-000" 
+            maxlength="9"
+            onkeypress="if(event.key==='Enter') calcularFrete()"
+        >
+    </div>
+
+    <button onclick="calcularFrete()">💰 Calcular Frete</button>
+
+    <div id="resultado"></div>
+
+    <footer>
+        <p>Desenvolvido com ❤️ usando <strong>DBC</strong> (Desenvolvimento Baseado em Componentes)</p>
+        <p>
+            <a href="https://github.com/lucienecarlasilva36-cell/projeto-frete-informatica" target="_blank">
+                Ver no GitHub →
+            </a>
+        </p>
+    </footer>
+</div>
+
+<script>
+    /**
+     * INTERFACE PROVEDORA - Frontend
+     * Sistema de Frete Inteligente "Frete-PE"
+     */
+
+    async function calcularFrete() {
+        const cep = document.getElementById('cep').value.replace(/\D/g, '');
+        const campoResultado = document.getElementById('resultado');
+
+        // Validação: CEP deve ter 8 dígitos
+        if (cep.length !== 8) {
+            exibirMensagem(
+                "❌ Por favor, digite um CEP válido com 8 dígitos.",
+                "erro"
+            );
+            return;
+        }
+
+        // Mostrar carregamento
+        exibirMensagem("⏳ Consultando endereço...", "carregando");
+
+        try {
+            // INTERFACE RECEPTORA: Consumindo API ViaCEP
+            const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+            const dados = await response.json();
+
+            // Validar resposta
+            if (dados.erro) {
+                exibirMensagem(
+                    "❌ CEP não encontrado. Verifique e tente novamente.",
+                    "erro"
+                );
+                return;
+            }
+
+            // LÓGICA DE NEGÓCIO (DBC) - Aplicar regras de Pernambuco
+            const uf = dados.uf;
+            const cidade = dados.localidade;
+            const endereco = dados.logradouro || "Endereço não especificado";
+            const bairro = dados.bairro || "Bairro não especificado";
+
+            // Regra 1: Verificar se é Pernambuco
+            if (uf !== "PE") {
+                exibirMensagem(
+                    `❌ Sentimos muito! Atendemos apenas o estado de <strong>Pernambuco (PE)</strong>.<br>
+                     Sua localização: <strong>${cidade} - ${uf}</strong>`,
+                    "erro"
+                );
+                return;
+            }
+
+            // Regra 2 & 3: Calcular frete conforme regras PE
+            let valorFrete = "";
+            let tipoFrete = "";
+
+            if (cidade === "Jaboatão dos Guararapes") {
+                valorFrete = "GRÁTIS 🎉";
+                tipoFrete = "especial";
+            } else {
+                valorFrete = "R$ 10,00";
+                tipoFrete = "padrao";
+            }
+
+            // Exibir resultado formatado
+            exibirMensagem(
+                `<div class="resultado-detalhes">
+                    <div><strong>✅ Endereço Validado!</strong></div>
+                    <div style="margin-top: 10px;">
+                        <strong>🏙️ Cidade:</strong> ${cidade} - ${uf}<br>
+                        <strong>📍 Bairro:</strong> ${bairro}<br>
+                        <strong>📌 Logradouro:</strong> ${endereco}
+                    </div>
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid currentColor;">
+                        <strong>💳 Custo de Entrega:</strong> <span style="font-size: 20px;">${valorFrete}</span>
+                    </div>
+                </div>`,
+                "sucesso"
+            );
+
+        } catch (error) {
+            console.error("Erro:", error);
+            exibirMensagem(
+                "❌ Erro ao conectar com o serviço. Verifique sua conexão e tente novamente.",
+                "erro"
+            );
+        }
+    }
+
+    /**
+     * Função auxiliar para exibir mensagens
+     * @param {string} msg - Mensagem a exibir
+     * @param {string} tipo - Tipo: 'sucesso', 'erro', 'carregando'
+     */
+    function exibirMensagem(msg, tipo) {
+        const res = document.getElementById('resultado');
+        res.style.display = 'block';
+        res.className = tipo;
+        res.innerHTML = msg;
+    }
+
+    // Permitir envio com Enter
+    document.getElementById('cep').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') calcularFrete();
+    });
+</script>
+
+</body>
+</html>
